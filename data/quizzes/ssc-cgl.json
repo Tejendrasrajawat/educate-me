@@ -1,0 +1,28 @@
+{
+  "exam": "SSC CGL",
+  "year": 2024,
+  "subjects": ["Quantitative Aptitude", "Reasoning", "General Awareness"],
+  "questions": [
+    {
+      "id": "ssc-cgl-1",
+      "question": "If 35% of a number is 210, what is 60% of the same number?",
+      "options": ["300", "360", "420", "480"],
+      "answerIndex": 1,
+      "explanation": "Number = 210 / 0.35 = 600, so 60% = 360."
+    },
+    {
+      "id": "ssc-cgl-2",
+      "question": "Find the next number in the series: 2, 6, 12, 20, 30, ?",
+      "options": ["40", "42", "44", "46"],
+      "answerIndex": 1,
+      "explanation": "Differences: 4, 6, 8, 10, 12. Next term = 30 + 12 = 42."
+    },
+    {
+      "id": "ssc-cgl-3",
+      "question": "Which of the following is a greenhouse gas?",
+      "options": ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"],
+      "answerIndex": 2,
+      "explanation": "Carbon dioxide is a major greenhouse gas."
+    }
+  ]
+}

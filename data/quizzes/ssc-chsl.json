@@ -1,0 +1,28 @@
+{
+  "exam": "SSC CHSL",
+  "year": 2024,
+  "subjects": ["English", "Quantitative Aptitude", "General Awareness"],
+  "questions": [
+    {
+      "id": "ssc-chsl-1",
+      "question": "Choose the correct synonym of \"abundant\":",
+      "options": ["Scarce", "Plentiful", "Weak", "Sparse"],
+      "answerIndex": 1,
+      "explanation": "\"Plentiful\" is the closest synonym to \"abundant\"."
+    },
+    {
+      "id": "ssc-chsl-2",
+      "question": "If the ratio of A to B is 3:5 and B is 40, what is A?",
+      "options": ["20", "24", "30", "32"],
+      "answerIndex": 1,
+      "explanation": "A = (3/5) × 40 = 24."
+    },
+    {
+      "id": "ssc-chsl-3",
+      "question": "Who wrote the book \"The Discovery of India\"?",
+      "options": ["Mahatma Gandhi", "B. R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"],
+      "answerIndex": 2,
+      "explanation": "Jawaharlal Nehru wrote \"The Discovery of India\"."
+    }
+  ]
+}

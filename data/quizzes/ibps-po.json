@@ -1,0 +1,28 @@
+{
+  "exam": "IBPS PO",
+  "year": 2024,
+  "subjects": ["Reasoning", "Quantitative Aptitude", "English"],
+  "questions": [
+    {
+      "id": "ibps-po-1",
+      "question": "Which number should come next in the series? 5, 11, 23, 47, ?",
+      "options": ["89", "93", "95", "99"],
+      "answerIndex": 1,
+      "explanation": "Pattern: multiply by 2 and add 1. Next = 47 × 2 + 1 = 95, so answer is 95."
+    },
+    {
+      "id": "ibps-po-2",
+      "question": "If a sum becomes double in 6 years at simple interest, what is the rate per annum?",
+      "options": ["12.5%", "16.67%", "20%", "25%"],
+      "answerIndex": 1,
+      "explanation": "SI = P in 6 years ⇒ (P × R × 6) / 100 = P ⇒ R = 100/6 = 16.67%."
+    },
+    {
+      "id": "ibps-po-3",
+      "question": "Choose the correct spelling:",
+      "options": ["Accomodation", "Acommodation", "Accommodation", "Accomadation"],
+      "answerIndex": 2,
+      "explanation": "Correct spelling is \"Accommodation\"."
+    }
+  ]
+}

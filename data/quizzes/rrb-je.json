@@ -1,0 +1,28 @@
+{
+  "exam": "RRB JE",
+  "year": 2024,
+  "subjects": ["General Science", "Mathematics", "Engineering Basics"],
+  "questions": [
+    {
+      "id": "rrb-je-1",
+      "question": "Which of the following is an example of a vector quantity?",
+      "options": ["Speed", "Mass", "Velocity", "Temperature"],
+      "answerIndex": 2,
+      "explanation": "Velocity has both magnitude and direction."
+    },
+    {
+      "id": "rrb-je-2",
+      "question": "The value of (15% of 360) is:",
+      "options": ["48", "54", "60", "72"],
+      "answerIndex": 1,
+      "explanation": "15% of 360 = 54."
+    },
+    {
+      "id": "rrb-je-3",
+      "question": "Which material is commonly used as an electrical insulator?",
+      "options": ["Copper", "Aluminum", "Rubber", "Iron"],
+      "answerIndex": 2,
+      "explanation": "Rubber is a good electrical insulator."
+    }
+  ]
+}

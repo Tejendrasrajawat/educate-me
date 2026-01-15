@@ -1,0 +1,33 @@
+{
+  "exam": "UPSC Prelims",
+  "year": 2024,
+  "subjects": ["Polity", "Economy", "Environment"],
+  "questions": [
+    {
+      "id": "upsc-prelims-1",
+      "question": "Which Article of the Indian Constitution deals with the abolition of untouchability?",
+      "options": ["Article 14", "Article 15", "Article 17", "Article 19"],
+      "answerIndex": 2,
+      "explanation": "Article 17 abolishes untouchability and forbids its practice."
+    },
+    {
+      "id": "upsc-prelims-2",
+      "question": "The term \"stagflation\" refers to:",
+      "options": [
+        "High growth with low inflation",
+        "High inflation with stagnant growth",
+        "Low inflation with high unemployment",
+        "Balanced growth and inflation"
+      ],
+      "answerIndex": 1,
+      "explanation": "Stagflation combines inflation with stagnant growth."
+    },
+    {
+      "id": "upsc-prelims-3",
+      "question": "Which of the following is a Ramsar site in India?",
+      "options": ["Chilika Lake", "Dal Lake", "Hussain Sagar", "Lonar Lake"],
+      "answerIndex": 0,
+      "explanation": "Chilika Lake is a Ramsar site in Odisha."
+    }
+  ]
+}

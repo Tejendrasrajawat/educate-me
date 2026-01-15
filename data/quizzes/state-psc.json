@@ -1,0 +1,28 @@
+{
+  "exam": "State PSC",
+  "year": 2024,
+  "subjects": ["Polity", "History", "Geography"],
+  "questions": [
+    {
+      "id": "state-psc-1",
+      "question": "The Directive Principles of State Policy are borrowed from:",
+      "options": ["USA", "Ireland", "UK", "Canada"],
+      "answerIndex": 1,
+      "explanation": "DPSP are inspired by the Irish Constitution."
+    },
+    {
+      "id": "state-psc-2",
+      "question": "The Battle of Plassey was fought in:",
+      "options": ["1757", "1764", "1775", "1784"],
+      "answerIndex": 0,
+      "explanation": "The Battle of Plassey took place in 1757."
+    },
+    {
+      "id": "state-psc-3",
+      "question": "Which line divides the Earth into the Northern and Southern Hemispheres?",
+      "options": ["Tropic of Cancer", "Prime Meridian", "Equator", "Tropic of Capricorn"],
+      "answerIndex": 2,
+      "explanation": "The Equator divides the Earth into the Northern and Southern Hemispheres."
+    }
+  ]
+}

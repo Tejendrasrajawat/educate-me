@@ -1,0 +1,28 @@
+{
+  "exam": "RRB NTPC",
+  "year": 2024,
+  "subjects": ["General Science", "Reasoning", "Current Affairs"],
+  "questions": [
+    {
+      "id": "rrb-ntpc-1",
+      "question": "The SI unit of power is:",
+      "options": ["Joule", "Watt", "Newton", "Volt"],
+      "answerIndex": 1,
+      "explanation": "Power is measured in watts."
+    },
+    {
+      "id": "rrb-ntpc-2",
+      "question": "If SOUTH is coded as TRVUI, then EAST is coded as:",
+      "options": ["FBTU", "FBUU", "FBST", "FCTV"],
+      "answerIndex": 0,
+      "explanation": "Each letter is shifted by +1 in alphabetical order."
+    },
+    {
+      "id": "rrb-ntpc-3",
+      "question": "Which country hosted the 2023 G20 Summit?",
+      "options": ["India", "Indonesia", "Brazil", "Italy"],
+      "answerIndex": 0,
+      "explanation": "India hosted the G20 Summit in 2023."
+    }
+  ]
+}
