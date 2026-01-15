@@ -5,35 +5,7 @@ import ibpsPoQuiz from "./ibps-po.json";
 import rrbNtpcQuiz from "./rrb-ntpc.json";
 import rrbJeQuiz from "./rrb-je.json";
 import statePscQuiz from "./state-psc.json";
-
-export type QuizQuestion = {
-  id: string;
-  question: string;
-  options: string[];
-  answerIndex: number;
-  explanation: string;
-};
-
-export type QuizData = {
-  exam: string;
-  year: number;
-  subjects: string[];
-  questions: QuizQuestion[];
-};
-
-export type CourseContent = {
-  id: string;
-  title: string;
-  description: string;
-  quiz: QuizData;
-};
-
-export type Course = {
-  id: string;
-  title: string;
-  summary: string;
-  contents: CourseContent[];
-};
+import type { Course } from "../../lib/types";
 
 export const courses: Course[] = [
   {

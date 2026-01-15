@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { courses, QuizQuestion } from "../../../../data/quizzes";
-import { saveQuizResult } from "../../../../lib/quizResults";
+import { useCourse } from "../../../../lib/data/courses";
+import { saveAttempt } from "../../../../lib/data/attempts";
+import type { QuizQuestion } from "../../../../lib/types";
+import { useAuth } from "../../../providers";
 
 const optionLabel = (index: number) => {
   const base = "A".codePointAt(0);
@@ -77,9 +79,15 @@ type QuizSummaryProps = {
   score: number;
   totalQuestions: number;
   onRestart: () => void;
+  showLoginHint: boolean;
 };
 
-const QuizSummary = ({ score, totalQuestions, onRestart }: QuizSummaryProps) => (
+const QuizSummary = ({
+  score,
+  totalQuestions,
+  onRestart,
+  showLoginHint,
+}: QuizSummaryProps) => (
   <div className="rounded-2xl border border-primary/10 bg-background p-6 text-on-surface">
     <h3 className="text-xl font-semibold">Quiz Summary</h3>
     <p className="mt-2 text-sm text-on-surface/70">
@@ -112,6 +120,11 @@ const QuizSummary = ({ score, totalQuestions, onRestart }: QuizSummaryProps) => 
     >
       Restart Quiz
     </button>
+    {showLoginHint ? (
+      <p className="mt-3 text-xs text-on-surface/60">
+        Sign in to save your score to the dashboard.
+      </p>
+    ) : null}
   </div>
 );
 
@@ -233,10 +246,11 @@ const QuizQuestionCard = ({
 export default function QuizPage() {
   const params = useParams<{ courseId?: string }>();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const courseId = params?.courseId;
   const contentId = searchParams.get("content") ?? undefined;
 
-  const course = courses.find((item) => item.id === courseId);
+  const { course, loading } = useCourse(courseId);
   const contentItem =
     course?.contents.find((item) => item.id === contentId) ??
     course?.contents[0];
@@ -292,7 +306,11 @@ export default function QuizPage() {
 
   let quizBody: React.ReactNode;
 
-  if (!contentItem) {
+  if (loading) {
+    quizBody = (
+      <p className="text-sm text-on-surface/70">Loading quiz data...</p>
+    );
+  } else if (!contentItem) {
     quizBody = (
       <p className="text-sm text-on-surface/70">
         No content found for this course yet.
@@ -303,6 +321,7 @@ export default function QuizPage() {
       <QuizSummary
         score={score}
         totalQuestions={totalQuestions}
+        showLoginHint={!user}
         onRestart={() => {
           setAnswers({});
           setCurrentIndex(0);
@@ -322,16 +341,17 @@ export default function QuizPage() {
         onNext={goToNext}
         onPrevious={goToPrevious}
         onFinish={() => {
-          if (course && contentItem) {
+          if (course && contentItem && user) {
             const accuracy =
               totalQuestions === 0
                 ? 0
                 : Math.round((score / totalQuestions) * 100);
-            saveQuizResult({
-              id:
-                typeof crypto !== "undefined" && "randomUUID" in crypto
-                  ? crypto.randomUUID()
-                  : `${Date.now()}`,
+            const attemptId =
+              typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `${Date.now()}`;
+            saveAttempt(user.uid, {
+              id: attemptId,
               courseId: course.id,
               courseTitle: course.title,
               contentId: contentItem.id,

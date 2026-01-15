@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getQuizResults, QuizResult } from "../../lib/quizResults";
+import { fetchAttempts } from "../../lib/data/attempts";
+import type { QuizAttempt } from "../../lib/types";
+import { useAuth } from "../providers";
 
 const formatDate = (value: string) =>
   new Date(value).toLocaleString("en-IN", {
@@ -11,11 +13,28 @@ const formatDate = (value: string) =>
   });
 
 export default function DashboardPage() {
-  const [results, setResults] = useState<QuizResult[]>([]);
+  const { user, loading: authLoading } = useAuth();
+  const [results, setResults] = useState<QuizAttempt[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setResults(getQuizResults());
-  }, []);
+    if (!user) {
+      setResults([]);
+      return;
+    }
+
+    const load = async () => {
+      setLoading(true);
+      try {
+        const data = await fetchAttempts(user.uid);
+        setResults(data);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    load();
+  }, [user]);
 
   const summary = useMemo(() => {
     if (results.length === 0) {
@@ -49,10 +68,6 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-semibold text-on-surface sm:text-4xl">
             Your quiz performance overview.
           </h1>
-          <p className="max-w-2xl text-sm text-on-surface/70">
-            Results are stored locally in your browser for now and will be
-            synced via API later.
-          </p>
         </header>
 
         <section className="grid gap-4 sm:grid-cols-3">
@@ -89,7 +104,19 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {results.length === 0 ? (
+          {authLoading ? (
+            <div className="mt-6 rounded-2xl border border-primary/10 bg-background p-6 text-sm text-on-surface/70">
+              Checking your account...
+            </div>
+          ) : !user ? (
+            <div className="mt-6 rounded-2xl border border-primary/10 bg-background p-6 text-sm text-on-surface/70">
+              Sign in to see your saved quiz history.
+            </div>
+          ) : loading ? (
+            <div className="mt-6 rounded-2xl border border-primary/10 bg-background p-6 text-sm text-on-surface/70">
+              Loading quiz attempts...
+            </div>
+          ) : results.length === 0 ? (
             <div className="mt-6 rounded-2xl border border-primary/10 bg-background p-6 text-sm text-on-surface/70">
               No quiz attempts saved yet. Start a course to see your results
               here.
