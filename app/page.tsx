@@ -9,10 +9,7 @@ export default function Home() {
           <h1 className="text-4xl font-semibold tracking-tight text-on-surface sm:text-5xl">
             Practice smarter for competitive exams.
           </h1>
-          <p className="max-w-2xl text-lg text-on-surface/80">
-            Start with these dummy quiz packs while we wire up live APIs. Each
-            quiz contains four-option MCQs with instant answer keys.
-          </p>
+        
         </header>
 
         <section className="grid gap-6 rounded-3xl bg-surface p-6 shadow-sm sm:p-10">
@@ -30,16 +27,6 @@ export default function Home() {
           >
             View Courses
           </a>
-        </section>
-
-        <section className="rounded-3xl border border-primary/10 bg-surface p-6 sm:p-10">
-          <h2 className="text-2xl font-semibold text-on-surface">
-            Coming Next
-          </h2>
-          <p className="mt-3 text-on-surface/70">
-            We will replace these JSON files with API-driven question banks,
-            timed tests, and performance analytics.
-          </p>
         </section>
       </main>
     </div>

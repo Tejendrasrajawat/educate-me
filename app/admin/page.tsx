@@ -33,6 +33,13 @@ type ContentForm = {
   questions: QuestionForm[];
 };
 
+type ParsedQuestion = {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+};
+
 const slugify = (value: string) =>
   value
     .toLowerCase()
@@ -57,11 +64,95 @@ const createEmptyQuestion = (): QuestionForm => ({
   explanation: "",
 });
 
-const updateQuestionAt = (
-  questions: QuestionForm[],
-  index: number,
-  update: (question: QuestionForm) => QuestionForm,
-) => questions.map((question, idx) => (idx === index ? update(question) : question));
+const serializeQuestionsJson = (questions: QuestionForm[]) =>
+  JSON.stringify(
+    questions.map((question) => ({
+      question: question.question,
+      options: question.options.map((option) => option.value),
+      answerIndex: question.answerIndex,
+      explanation: question.explanation,
+    })),
+    null,
+    2,
+  );
+
+const buildQuestionForm = (parsed: ParsedQuestion): QuestionForm => ({
+  tempId: createTempId(),
+  id: "",
+  question: parsed.question,
+  options: parsed.options.map((value) => ({
+    id: createTempId(),
+    value,
+  })),
+  answerIndex: parsed.answerIndex,
+  explanation: parsed.explanation,
+});
+
+const normalizeAnswerIndex = (value: string) => {
+  const trimmed = value.trim().toUpperCase();
+  if (!trimmed) {
+    return null;
+  }
+  const letterMap: Record<string, number> = {
+    A: 0,
+    B: 1,
+    C: 2,
+    D: 3,
+  };
+  if (trimmed in letterMap) {
+    return letterMap[trimmed];
+  }
+  const numeric = Number.parseInt(trimmed, 10);
+  if (!Number.isNaN(numeric)) {
+    if (numeric >= 1 && numeric <= 4) {
+      return numeric - 1;
+    }
+    if (numeric >= 0 && numeric <= 3) {
+      return numeric;
+    }
+  }
+  return null;
+};
+
+const parseBulkQuestions = (input: string) => {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return { parsed: [], errors: [] };
+  }
+  if (!trimmed.startsWith("[") && !trimmed.startsWith("{")) {
+    return { parsed: [], errors: ["Only JSON format is supported."] };
+  }
+  try {
+    const data = JSON.parse(trimmed);
+    const items = Array.isArray(data) ? data : [data];
+    const parsed: ParsedQuestion[] = [];
+    const errors: string[] = [];
+    items.forEach((item, index) => {
+      const options = Array.isArray(item.options) ? item.options : [];
+      const answerIndex = normalizeAnswerIndex(
+        item.answerIndex?.toString?.() ?? "",
+      );
+      if (!item.question || options.length !== 4 || answerIndex === null) {
+        errors.push(`JSON item ${index + 1} is invalid.`);
+        return;
+      }
+      parsed.push({
+        question: String(item.question).trim(),
+        options: options.map((option: unknown) => String(option).trim()),
+        answerIndex,
+        explanation: String(item.explanation ?? "").trim(),
+      });
+    });
+    return { parsed, errors };
+  } catch (error) {
+    return {
+      parsed: [],
+      errors: [
+        error instanceof Error ? error.message : "Invalid JSON format.",
+      ],
+    };
+  }
+};
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
@@ -69,6 +160,8 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<string | null>(null);
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
+  const [questionsJson, setQuestionsJson] = useState("");
+  const [questionsJsonDirty, setQuestionsJsonDirty] = useState(false);
   const [courseForm, setCourseForm] = useState<CourseForm>({
     id: "",
     title: "",
@@ -116,6 +209,8 @@ export default function AdminPage() {
         subjectsText: "",
         questions: [createEmptyQuestion()],
       });
+      setQuestionsJsonDirty(false);
+      setQuestionsJson("");
       return;
     }
     setCourseForm({
@@ -124,6 +219,12 @@ export default function AdminPage() {
       summary: selectedCourse.summary,
     });
   }, [selectedCourse]);
+
+  useEffect(() => {
+    if (!questionsJsonDirty) {
+      setQuestionsJson(serializeQuestionsJson(contentForm.questions));
+    }
+  }, [contentForm.questions, questionsJsonDirty]);
 
   const reloadCourses = async (selectId?: string) => {
     const data = await fetchCourses();
@@ -294,41 +395,19 @@ export default function AdminPage() {
     await reloadCourses(selectedCourse.id);
   };
 
-  const addQuestion = () => {
+  const handleApplyQuestionsJson = () => {
+    const { parsed, errors } = parseBulkQuestions(questionsJson);
+    if (errors.length > 0) {
+      setStatus(errors[0]);
+      return;
+    }
+    const nextQuestions = parsed.map((question) => buildQuestionForm(question));
     setContentForm((prev) => ({
       ...prev,
-      questions: [...prev.questions, createEmptyQuestion()],
+      questions: nextQuestions,
     }));
-  };
-
-  const removeQuestion = (index: number) => {
-    setContentForm((prev) => ({
-      ...prev,
-      questions: prev.questions.filter((_, idx) => idx !== index),
-    }));
-  };
-
-  const updateQuestion = (
-    index: number,
-    update: (question: QuestionForm) => QuestionForm,
-  ) => {
-    setContentForm((prev) => ({
-      ...prev,
-      questions: updateQuestionAt(prev.questions, index, update),
-    }));
-  };
-
-  const updateOptionValue = (
-    questionIndex: number,
-    optionIndex: number,
-    value: string,
-  ) => {
-    updateQuestion(questionIndex, (question) => ({
-      ...question,
-      options: question.options.map((option, index) =>
-        index === optionIndex ? { ...option, value } : option,
-      ),
-    }));
+    setQuestionsJsonDirty(false);
+    setStatus(`Updated ${nextQuestions.length} questions from JSON.`);
   };
 
   if (authLoading) {
@@ -370,7 +449,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-on-background">
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-16 sm:px-12">
+      <main className="mx-auto flex w-full max-w-none flex-col gap-8 px-6 py-16 sm:px-12">
         <header className="flex flex-col gap-3">
           <p className="text-sm font-semibold uppercase tracking-wide text-secondary">
             Admin Portal
@@ -380,8 +459,8 @@ export default function AdminPage() {
           </h1>
         </header>
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-          <div className="rounded-3xl border border-primary/10 bg-surface p-6 shadow-sm">
+        <section className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <aside className="rounded-3xl border border-primary/10 bg-surface p-6 shadow-sm lg:sticky lg:top-28 lg:h-fit">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-on-surface">
                 Courses
@@ -432,7 +511,7 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
-          </div>
+          </aside>
 
           <div className="grid gap-6">
             <div className="rounded-3xl border border-primary/10 bg-surface p-6 shadow-sm">
@@ -655,121 +734,28 @@ export default function AdminPage() {
                   className="rounded-2xl border border-primary/20 bg-background px-4 py-3 text-sm text-on-surface focus:border-primary focus:outline-none"
                 />
 
-                <div className="mt-2 flex items-center justify-between">
+                <div className="mt-2 grid gap-2">
                   <p className="text-xs font-semibold text-on-surface">
-                    Questions
+                    Questions JSON
                   </p>
-                  <button
-                    type="button"
-                    onClick={addQuestion}
-                    className="rounded-full border border-primary/20 px-3 py-1 text-xs font-semibold text-on-surface"
-                  >
-                    Add Question
-                  </button>
-                </div>
-
-                <div className="grid gap-4">
-                  {contentForm.questions.map((question, questionIndex) => (
-                    <div
-                      key={question.tempId}
-                      className="rounded-2xl border border-primary/10 bg-background p-4"
+                  <textarea
+                    value={questionsJson}
+                    onChange={(event) => {
+                      setQuestionsJson(event.target.value);
+                      setQuestionsJsonDirty(true);
+                    }}
+                    placeholder={`[\n  {\n    "question": "Question text",\n    "options": ["Option A", "Option B", "Option C", "Option D"],\n    "answerIndex": 0,\n    "explanation": ""\n  }\n]\n\nSet to [] to delete all questions.`}
+                    className="min-h-[240px] rounded-2xl border border-primary/20 bg-background px-4 py-3 text-xs text-on-surface focus:border-primary focus:outline-none"
+                  />
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={handleApplyQuestionsJson}
+                      className="rounded-full border border-primary/20 px-4 py-2 text-xs font-semibold text-on-surface"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-on-surface">
-                          Question {questionIndex + 1}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => removeQuestion(questionIndex)}
-                          className="rounded-full border border-error/40 px-3 py-1 text-xs font-semibold text-error"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                      <div className="mt-3 grid gap-3">
-                        <input
-                          type="text"
-                          value={question.id}
-                          onChange={(event) =>
-                            updateQuestion(questionIndex, (item) => ({
-                              ...item,
-                              id: event.target.value,
-                            }))
-                          }
-                          placeholder="question-id (optional)"
-                          className="rounded-2xl border border-primary/20 bg-background px-3 py-2 text-xs text-on-surface focus:border-primary focus:outline-none"
-                        />
-                        <textarea
-                          value={question.question}
-                          onChange={(event) =>
-                            updateQuestion(questionIndex, (item) => ({
-                              ...item,
-                              question: event.target.value,
-                            }))
-                          }
-                          placeholder="Question text"
-                          className="min-h-[70px] rounded-2xl border border-primary/20 bg-background px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
-                        />
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          {question.options.map((option, optionIndex) => (
-                            <input
-                              key={option.id}
-                              type="text"
-                              value={option.value}
-                              onChange={(event) =>
-                                updateOptionValue(
-                                  questionIndex,
-                                  optionIndex,
-                                  event.target.value,
-                                )
-                              }
-                              placeholder={`Option ${optionIndex + 1}`}
-                              className="rounded-2xl border border-primary/20 bg-background px-3 py-2 text-xs text-on-surface focus:border-primary focus:outline-none"
-                            />
-                          ))}
-                        </div>
-                        <div className="grid gap-2">
-                          <label
-                            htmlFor={`correct-option-${question.tempId}`}
-                            className="text-xs text-on-surface/60"
-                          >
-                            Correct Option
-                          </label>
-                          <select
-                            id={`correct-option-${question.tempId}`}
-                            value={question.answerIndex}
-                            onChange={(event) =>
-                              updateQuestion(questionIndex, (item) => ({
-                                ...item,
-                                answerIndex: Number.parseInt(
-                                  event.target.value,
-                                  10,
-                                ),
-                              }))
-                            }
-                            className="rounded-2xl border border-primary/20 bg-background px-3 py-2 text-xs text-on-surface focus:border-primary focus:outline-none"
-                          >
-                            {question.options.map((option, optionIndex) => (
-                              <option key={option.id} value={optionIndex}>
-                                Option {optionIndex + 1}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <textarea
-                          value={question.explanation}
-                          onChange={(event) =>
-                            updateQuestion(questionIndex, (item) => ({
-                              ...item,
-                              explanation: event.target.value,
-                            }))
-                          }
-                          placeholder="Explanation (optional)"
-                          className="min-h-[60px] rounded-2xl border border-primary/20 bg-background px-3 py-2 text-xs text-on-surface focus:border-primary focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  ))}
+                      Apply Questions JSON
+                    </button>
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <button

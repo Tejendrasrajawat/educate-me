@@ -1,6 +1,7 @@
 "use client";
 
 import { getApp, getApps, initializeApp } from "firebase/app";
+import { getAnalytics, isSupported } from "firebase/analytics";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
@@ -30,4 +31,14 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 
-export { app, auth, db, googleProvider };
+let analyticsPromise: Promise<ReturnType<typeof getAnalytics> | null> | null =
+  null;
+
+const getAnalyticsInstance = () => {
+  analyticsPromise ??= isSupported()
+    .then((supported) => (supported ? getAnalytics(app) : null))
+    .catch(() => null);
+  return analyticsPromise;
+};
+
+export { app, auth, db, googleProvider, getAnalyticsInstance };
